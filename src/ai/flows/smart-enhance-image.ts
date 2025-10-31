@@ -189,5 +189,3 @@ Execute the following steps with precision:
       }
   }
 );
-
-    
