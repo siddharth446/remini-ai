@@ -90,7 +90,7 @@ const smartEnhanceImageFlow = ai.defineFlow(
       console.log("[smartEnhanceImageFlow] Starting parallel AI enhancement...");
 
       const enhancePromise = ai.generate({
-        model: 'googleai/gemini-2.0-flash-preview-image-generation',
+        model: 'googleai/gemini-2.5-flash-image-preview',
         prompt: [
           {media: {url: imageToProcessDataUri}},
           {text: `You are an expert AI photo restoration and enhancement engine. Your primary task is to take any input image, especially those that are blurry, low-resolution, or old, and transform it into a crystal-clear, high-definition, and photorealistic masterpiece while **strictly preserving the original subject's identity, facial structure, and background.**
@@ -113,12 +113,6 @@ Execute the following steps with precision:
         ],
         config: {
           responseModalities: ['TEXT', 'IMAGE'],
-          safetySettings: [
-            { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
-            { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
-            { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
-            { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
-          ],
         },
       });
 

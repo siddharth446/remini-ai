@@ -44,7 +44,7 @@ const applyFilterFlow = ai.defineFlow(
   async input => {
     try {
       const {media} = await ai.generate({
-        model: 'googleai/gemini-2.0-flash-preview-image-generation',
+        model: 'googleai/gemini-2.5-flash-image-preview',
         prompt: [
           {media: {url: input.photoDataUri}},
           {
@@ -59,12 +59,6 @@ Follow these critical instructions:
         ],
         config: {
           responseModalities: ['TEXT', 'IMAGE'],
-          safetySettings: [
-            {category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH'},
-            {category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE'},
-            {category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH'},
-            {category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH'},
-          ],
         },
       });
       if (!media?.url) {

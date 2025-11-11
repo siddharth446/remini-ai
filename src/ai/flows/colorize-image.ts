@@ -43,19 +43,13 @@ const colorizeImageFlow = ai.defineFlow(
   async input => {
     try {
       const {media} = await ai.generate({
-        model: 'googleai/gemini-2.0-flash-preview-image-generation',
+        model: 'googleai/gemini-2.5-flash-image-preview',
         prompt: [
           {media: {url: input.photoDataUri}},
           {text: "You are an AI photo colorization expert. Your single, most important task is to apply historically and physically accurate colors to this black and white image while **strictly preserving the original subject's identity and facial structure.**\n\nFollow these critical instructions:\n1.  **Analyze Context:** Analyze the context (era, objects, lighting) to apply accurate colors.\n2.  **Realistic Tones:** The result must be rich, vibrant, and natural, with realistic skin tones, deep contrast, and subtle gradients. Avoid flat colors or an artificial 'painted' look.\n3.  **Identity is Paramount:** The output must be the exact same person. Do not alter bone structure, jawline, or any unique facial characteristics.\n4.  **No Watermarks:** Do not add any watermark or text to the image."},
         ],
         config: {
           responseModalities: ['TEXT', 'IMAGE'],
-          safetySettings: [
-            { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
-            { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
-            { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
-            { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
-          ],
         },
       });
       if (!media?.url) {

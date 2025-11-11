@@ -44,7 +44,7 @@ const focusEnhanceFaceFlow = ai.defineFlow(
     try {
       const style = input.enhancementStyle || 'natural clarity';
       const {media} = await ai.generate({
-        model: 'googleai/gemini-2.0-flash-preview-image-generation',
+        model: 'googleai/gemini-2.5-flash-image-preview',
         prompt: [
           {media: {url: input.photoDataUri}},
           {text: `You are an AI photo restoration expert. Your single, most important task is to enhance the clarity of the human face in this image while **strictly preserving the person's original identity and facial structure.**
@@ -58,12 +58,6 @@ Follow these critical instructions:
         ],
         config: {
           responseModalities: ['TEXT', 'IMAGE'],
-          safetySettings: [
-            { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
-            { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
-            { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
-            { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
-          ],
         },
       });
       if (!media?.url) {

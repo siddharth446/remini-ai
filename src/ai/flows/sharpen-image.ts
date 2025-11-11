@@ -42,19 +42,13 @@ const sharpenImageFlow = ai.defineFlow(
   async input => {
     try {
       const {media} = await ai.generate({
-        model: 'googleai/gemini-2.0-flash-preview-image-generation',
+        model: 'googleai/gemini-2.5-flash-image-preview',
         prompt: [
           {media: {url: input.photoDataUri}},
           {text: "You are an AI photo sharpening expert. Your single, most important task is to apply intelligent, professional-grade sharpening while **strictly preserving the original subject's identity and facial structure.**\n\nFollow these critical instructions:\n1.  **Selective Sharpening:** Analyze the image and selectively enhance key subjects and textures (e.g., edges, eyes). Avoid sharpening noise, film grain, or out-of-focus backgrounds.\n2.  **Natural Result:** The goal is a crisper, more defined image that looks naturally sharp, without digital artifacts, halos, or an over-sharpened look.\n3.  **Identity is Paramount:** If a face is present, enhance its clarity but do not alter its bone structure, jawline, or any unique characteristics.\n4.  **No Watermarks:** Do not add any watermark or text to the image."},
         ],
         config: {
           responseModalities: ['TEXT', 'IMAGE'],
-          safetySettings: [
-            { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
-            { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
-            { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
-            { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
-          ],
         },
       });
       if (!media?.url) {
