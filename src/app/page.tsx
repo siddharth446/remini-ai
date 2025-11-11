@@ -43,7 +43,7 @@ const AppFooter = () => (
             </div>
             <span className="text-lg font-bold gradient-text">PicShine AI</span>
           </div>
-          <p className="text-[rgb(var(--muted-foreground))] text-sm">Transform your photos with cutting-edge AI technology.</p>
+          <p className="text-[rgb(var(--muted-foreground))] text-sm gradient-text">Transform your photos with cutting-edge AI technology.</p>
         </div>
         <div>
           <h4 className="font-semibold mb-3 gradient-text">Product</h4>
@@ -606,7 +606,7 @@ export default function PicShineAiPage() {
         !isLoading && (
           <div className="flex flex-col items-center p-4 text-center">
             <ImageIcon size={48} className="mb-2 opacity-50 text-[rgb(var(--muted-foreground))]" />
-            <p className="text-[rgb(var(--muted-foreground))]">{placeholderText}</p>
+            <p className="gradient-text">{placeholderText}</p>
           </div>
         )
       )}
@@ -629,7 +629,7 @@ export default function PicShineAiPage() {
                 Enhance Your Photos with AI
               </span>
             </h2>
-            <p className="text-lg md:text-xl text-[rgb(var(--muted-foreground))] mb-8 max-w-3xl mx-auto">
+            <p className="text-lg md:text-xl text-[rgb(var(--muted-foreground))] mb-8 max-w-3xl mx-auto gradient-text">
               Transform your images with cutting-edge AI technology. Super-resolution, face enhancement, colorization, and more, effortlessly.
             </p>
             <Link href="/filters" legacyBehavior>
@@ -666,9 +666,9 @@ export default function PicShineAiPage() {
                       <div className="flex flex-col items-center justify-center pt-5 pb-6 text-center">
                         <UploadCloud className={`w-10 h-10 mb-3 ${isDragging ? 'text-[rgb(var(--primary-start-rgb))]' : 'text-[rgb(var(--muted-foreground))]'}`} />
                         <p className="mb-2 text-sm text-[rgb(var(--muted-foreground))]">
-                          <span className="font-semibold text-[rgb(var(--foreground))]">Click to upload</span> or drag
+                          <span className="font-semibold text-[rgb(var(--foreground))] gradient-text">Click to upload</span> or drag
                         </p>
-                        <p className="text-xs text-[rgb(var(--muted-foreground))] px-1">PNG, JPG, GIF, WEBP (Max 5MB)</p>
+                        <p className="text-xs text-[rgb(var(--muted-foreground))] px-1 gradient-text">PNG, JPG, GIF, WEBP (Max 5MB)</p>
                          {fileName && !isLoading && !originalImage && <p className="text-xs text-[rgb(var(--primary-start-rgb))] mt-2 bg-[rgba(var(--primary-start-rgb),0.1)] px-2 py-1 rounded-md">{fileName}</p>}
                         {isLoading && <p className="text-xs text-[rgb(var(--primary-start-rgb))] mt-2">Processing: {fileName}</p>}
                       </div>
@@ -711,7 +711,7 @@ export default function PicShineAiPage() {
                     <Button onClick={handleShare} disabled={!enhancedImage || isLoading || !isShareApiAvailable} variant="outline" size="sm"><Share2 className="h-4 w-4 mr-2" /> Share</Button>
                 </div>
                 <div className="flex items-center gap-4">
-                    <p className="text-xs text-center text-[rgb(var(--muted-foreground))]">Daily enhancements: {Math.max(0, DAILY_LIMIT - usageCount)}/{DAILY_LIMIT}.</p>
+                    <p className="text-xs text-center text-[rgb(var(--muted-foreground))] gradient-text">Daily enhancements: {Math.max(0, DAILY_LIMIT - usageCount)}/{DAILY_LIMIT}.</p>
                     <Button
                         onClick={handleUpgradePro}
                         className="text-xs py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 transform hover:scale-105"
@@ -791,7 +791,7 @@ export default function PicShineAiPage() {
                             {feature.icon}
                           </div>
                           <h3 className="text-xl font-semibold mb-3 gradient-text">{feature.title}</h3>
-                          <p className="text-[rgb(var(--muted-foreground))] text-sm flex-grow">{feature.description}</p>
+                          <p className="text-[rgb(var(--muted-foreground))] text-sm flex-grow gradient-text">{feature.description}</p>
                       </div>
                   ))}
               </div>
