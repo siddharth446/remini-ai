@@ -65,17 +65,17 @@ export default function FiltersPage() {
 
   const handleImageUpload = (file: File | null) => {
     if (file) {
-      if (!file.type.startsWith('image/')) {
+      if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 6 * 1024 ** 2) {
         toast({
-          title: "Invalid File Type",
-          description: "Please upload a valid image file (e.g., PNG, JPG, WEBP).",
+          title: "Unsupported file",
+          description: "Choose a PNG, JPEG or WebP up to 6 MB.",
           variant: "destructive",
         });
         return;
       }
       setFileName(file.name);
       const reader = new FileReader();
-      reader.onloadend = () => {
+      reader.onload = () => {
         setOriginalImage(reader.result as string);
         setFilteredImage(null);
       };
@@ -213,7 +213,7 @@ export default function FiltersPage() {
                                 </p>
                                 <p className="text-xs text-muted-foreground">{fileName || "PNG, JPG, WEBP"}</p>
                             </div>
-                            <Input id="imageUpload" type="file" className="hidden" accept="image/*" onChange={handleFileInputChange} ref={fileInputRef} />
+                            <Input id="imageUpload" type="file" className="hidden" accept="image/png,image/jpeg,image/webp" onChange={handleFileInputChange} ref={fileInputRef} />
                         </label>
                     </CardContent>
                 </Card>

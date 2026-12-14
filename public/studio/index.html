@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PicShine AI · Photo studio</title>
+    <meta
+      name="description"
+      content="Edit photos locally in your browser with smart enhancement, scratch repair, background cutout and 22 creative filters."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap row">
+        <div class="word">
+          <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" fill="#6740ea" rx="12" />
+            <path
+              d="M17 6Q18 20 31 21Q18 22 17 35Q16 22 4 21Q16 20 17 6M30 4Q30 11 37 11Q30 12 30 18Q29 12 23 11Q29 11 30 4"
+              fill="white"
+            /></svg
+          >PicShine <b>AI</b>
+        </div>
+        <nav>
+          <button id="help">How it works</button
+          ><button id="recent">History <span id="count">0</span></button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro row">
+        <div>
+          <small><i></i> ON-DEVICE EDITOR</small>
+          <h1>Photo studio</h1>
+        </div>
+        <div class="row controls">
+          <button id="camera" class="line">Camera</button
+          ><button class="primary" id="upload">＋ Open photo</button
+          ><input
+            hidden
+            type="file"
+            id="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+          />
+        </div>
+      </div>
+      <div class="workspace">
+        <section class="preview">
+          <div id="drop">
+            <div id="stage">
+              <canvas id="before"></canvas><canvas id="after"></canvas>
+              <div id="rule"><span>‹ ›</span></div>
+              <input
+                type="range"
+                id="split"
+                aria-label="Before and after comparison"
+                min="0"
+                max="100"
+                value="42"
+              /><b>Before</b><b>After</b>
+            </div>
+            <div id="loading" role="status">Preparing the studio…</div>
+          </div>
+          <div class="bar row">
+            <div>
+              <strong id="name">Sample image</strong>
+              <p id="dims"></p>
+            </div>
+            <div class="row">
+              <button id="undo" disabled>↶ Undo</button
+              ><button id="redo" disabled>↷ Redo</button
+              ><button id="reset">Reset</button>
+            </div>
+          </div>
+          <p id="status" aria-live="polite"></p>
+        </section>
+        <aside>
+          <div class="tabs">
+            <button data-tab="tools" aria-pressed="true">Enhance</button
+            ><button data-tab="filters">Filters</button
+            ><button data-tab="adjust">Adjust</button>
+          </div>
+          <section id="tools"></section>
+          <section id="filters" hidden>
+            <div class="filtergrid" id="looks"></div>
+          </section>
+          <section hidden id="adjust">
+            <div id="sliders"></div>
+            <div class="row">
+              <button class="line" id="rotate">Rotate 90°</button
+              ><button class="line" id="flip">Flip ↔</button>
+            </div>
+          </section>
+          <div class="settings">
+            <div id="strengthBox">
+              <label
+                >Strength <output id="power">85%</output
+                ><input id="strength" type="range" min="0" max="100" value="85"
+              /></label>
+            </div>
+            <button id="apply" class="line wide">Apply edit</button>
+            <div class="row export">
+              <select id="type" aria-label="File format">
+                <option>PNG</option>
+                <option>JPEG</option>
+                <option>WebP</option></select
+              ><select id="scale" aria-label="Output size">
+                <option value="1">1× size</option>
+                <option value="2">2× size</option>
+                <option value="4">4× size</option></select
+              ><button id="share">Share</button>
+            </div>
+            <button class="primary wide" id="download">↓ Download photo</button>
+          </div>
+        </aside>
+      </div>
+      <div class="row end">
+        <p>
+          Drop an image here or paste from your clipboard. JPG, PNG, GIF or WebP
+          · 25 MB max.
+        </p>
+        <button id="privacy">Privacy & limits ↗</button>
+      </div>
+    </main>
+    <dialog id="dialog">
+      <button id="close" aria-label="Close">✕</button>
+      <div id="body"></div>
+    </dialog>
+    <script src="editor.js"></script>
+  </body>
+</html>

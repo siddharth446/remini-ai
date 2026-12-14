@@ -1,39 +1,53 @@
+import { genkit, z } from "genkit";
 
-import {genkit} from 'genkit';
-import {googleAI} from '@genkit-ai/googleai';
+export const ai = genkit({ plugins: [] });
+export const photo = z
+  .string()
+  .max(8_400_000)
+  .regex(/^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+={0,2}$/);
 
-// Ensure the API key is loaded from environment variables
-// The .env file is used for local development (via dotenv in dev.ts).
-// For production in Firebase App Hosting, GOOGLE_API_KEY needs to be set as a secure environment variable.
-const apiKey = process.env.GOOGLE_API_KEY;
-
-// Detailed check for the API key to provide better diagnostics in logs.
-if (!apiKey) {
-  // This console error will appear in your Firebase Function logs if the key is missing or not accessible.
-  console.error(
-    'CRITICAL GENKIT CONFIG ERROR: The GOOGLE_API_KEY environment variable is NOT SET or is EMPTY. All AI features WILL FAIL.'
+// Cloud editing is opt-in. Never forward user-supplied URLs or log image data.
+export async function generateImage(uri: string, instruction: string) {
+  const key = process.env.GOOGLE_API_KEY;
+  const model = process.env.PICSHINE_IMAGE_MODEL;
+  if (!key || !model || !/^[\w.-]+$/.test(model))
+    throw new Error("Cloud mode is unavailable.");
+  const [header, data] = photo.parse(uri).split(",");
+  const mimeType = header.slice(5, -7);
+  const response = await fetch(
+    "https://generativelanguage.googleapis.com/v1beta/models/" +
+      model +
+      ":generateContent",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      cache: "no-store",
+      signal: AbortSignal.timeout(90000),
+      body: JSON.stringify({
+        contents: [
+          {
+            role: "user",
+            parts: [
+              { inlineData: { mimeType, data } },
+              {
+                text:
+                  instruction +
+                  " Preserve identities and framing. Return the edited image without captions.",
+              },
+            ],
+          },
+        ],
+        generationConfig: { responseModalities: ["TEXT", "IMAGE"] },
+      }),
+    },
   );
-  if (process.env.K_SERVICE) { // Heuristic for running in Google Cloud environment
-      console.error('This application appears to be running in a Google Cloud environment (App Hosting / Cloud Run).');
-      console.error('ACTION REQUIRED: You MUST set GOOGLE_API_KEY as a secret environment variable in your Firebase App Hosting configuration.');
-      console.error('See Firebase docs for "Add secrets to a web app".');
-  } else {
-      console.warn('This application does not appear to be in a Google Cloud environment. For local development, ensure you have a .env file with GOOGLE_API_KEY set.');
+  if (!response.ok)
+    throw new Error("Image processing unavailable. Try local editing.");
+  const result = await response.json();
+  for (const part of result.candidates?.[0]?.content?.parts ?? []) {
+    const image = part.inlineData;
+    if (image?.data && /^image\/(png|jpeg|webp)$/.test(image.mimeType))
+      return "data:" + image.mimeType + ";base64," + image.data;
   }
-} else {
-  // Log a portion of the key to confirm it's being read by the application.
-  // This helps verify that the environment variable is correctly propagated to the running application.
-  console.log(
-    `Genkit initializing with GOOGLE_API_KEY. Key starts with: ${apiKey.substring(0, 4)}... and ends with ...${apiKey.substring(apiKey.length - 4)}.`
-  );
-  console.log('If AI features fail with this key, CHECK FIREBASE FUNCTION LOGS for errors from the Google AI API related to this key (e.g., billing not enabled, API not enabled, permissions issues, or incorrect model name).');
+  throw new Error("No image returned. Try a different photo.");
 }
-
-export const ai = genkit({
-  plugins: [
-    googleAI({
-      apiKey: apiKey, // Explicitly pass the API key
-    }),
-  ],
-  model: 'googleai/gemini-2.0-flash', // Default model for text, image generation specifies its own model
-});

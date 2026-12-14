@@ -50,23 +50,17 @@ const AppFooter = () => (
           <ul className="space-y-2 text-sm text-[rgb(var(--muted-foreground))]">
             <li><a href="#features" className="hover:text-[rgb(var(--foreground))] transition-colors">Features</a></li>
             <li><Link href="/filters" className="hover:text-[rgb(var(--foreground))] transition-colors">AI Filters</Link></li>
-            <li><a href="#pricing" className="hover:text-[rgb(var(--foreground))] transition-colors">Pricing</a></li>
-            <li><a href="#" className="hover:text-[rgb(var(--foreground))] transition-colors">API</a></li>
+
+
           </ul>
         </div>
         <div>
-          <h4 className="font-semibold mb-3 gradient-text">Legal & Support</h4>
-          <ul className="space-y-2 text-sm text-[rgb(var(--muted-foreground))]">
-            <li><a href="/privacy-policy" className="hover:text-[rgb(var(--foreground))] transition-colors flex items-center"><FileText size={14} className="mr-2" /> Privacy Policy</a></li>
-            <li><a href="/terms-of-service" className="hover:text-[rgb(var(--foreground))] transition-colors flex items-center"><BookOpen size={14} className="mr-2" /> Terms of Service</a></li>
-            <li><a href="#" className="hover:text-[rgb(var(--foreground))] transition-colors">Help Center</a></li>
-            <li><a href="mailto:support@picshine.ai" className="hover:text-[rgb(var(--foreground))] transition-colors">Contact</a></li>
-            <li><a href="#" className="hover:text-[rgb(var(--foreground))] transition-colors">Status</a></li>
-          </ul>
+          <h4 className="font-semibold mb-3 gradient-text">On-device editing</h4>
+          <a href="/studio/index.html">Open free local studio</a>
         </div>
         <div>
-          <h4 className="font-semibold mb-3 gradient-text">Connect</h4>
-           <p className="text-[rgb(var(--muted-foreground))] text-sm">Social links (TBD)</p>
+          <h4 className="font-semibold mb-3 gradient-text">Photo privacy</h4>
+           <p className="text-[rgb(var(--muted-foreground))] text-sm">Cloud edits go to Google. Clear recent edits on shared devices.</p>
         </div>
       </div>
       <div className="border-t border-[rgba(var(--card-border-rgb),0.2)] mt-8 pt-6 text-center text-sm text-[rgb(var(--muted-foreground))]">
@@ -102,7 +96,7 @@ export default function PicShineAiPage() {
   const [showClearHistoryConfirm, setShowClearHistoryConfirm] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && navigator.share) {
+    if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       setIsShareApiAvailable(true);
     } else {
       setIsShareApiAvailable(false);
@@ -111,10 +105,17 @@ export default function PicShineAiPage() {
 
 
   useEffect(() => {
+    let cancelled = false;
+    let activeStream: MediaStream | undefined;
     if (showCameraView && typeof window !== 'undefined' && typeof navigator !== 'undefined' && navigator.mediaDevices) {
       const getCameraPermission = async () => {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          if (cancelled || !videoRef.current) {
+            stream.getTracks().forEach(track => track.stop());
+            return;
+          }
+          activeStream = stream;
           setHasCameraPermission(true);
           if (videoRef.current) {
             videoRef.current.srcObject = stream;
@@ -162,7 +163,9 @@ export default function PicShineAiPage() {
         stream.getTracks().forEach(track => track.stop());
         videoRef.current.srcObject = null;
     }
-    return () => { 
+    return () => {
+      cancelled = true;
+      activeStream?.getTracks().forEach(track => track.stop());
       if (typeof window !== 'undefined' && videoRef.current && videoRef.current.srcObject) {
         const stream = videoRef.current.srcObject as MediaStream;
         stream.getTracks().forEach(track => track.stop());
@@ -306,10 +309,10 @@ export default function PicShineAiPage() {
 
   const handleImageUpload = (file: File | null) => {
     if (file) {
-      if (!file.type.startsWith('image/')) {
+      if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 6 * 1024 ** 2) {
         toast({
-          title: "Invalid File Type",
-          description: "Please upload a valid image file (e.g., PNG, JPG, GIF, WEBP).",
+          title: "Unsupported file",
+          description: "Choose a PNG, JPEG or WebP up to 6 MB.",
           variant: "destructive",
           icon: <AlertCircle className="h-5 w-5" />,
         });
@@ -321,7 +324,7 @@ export default function PicShineAiPage() {
 
       setFileName(file.name);
       const reader = new FileReader();
-      reader.onloadend = () => {
+      reader.onload = () => {
         setOriginalImage(reader.result as string);
         setEnhancedImage(null);
         setShowCameraView(false); 
@@ -398,7 +401,7 @@ export default function PicShineAiPage() {
       toast({ title: "No Image", description: "Please upload or capture an image first.", variant: "destructive", icon: <Info className="h-5 w-5" /> });
       return;
     }
-    if (!checkAndIncrementUsage()) return;
+    if (usageCount >= DAILY_LIMIT) { setShowLimitPopup(true); return; }
 
     setIsLoading(true);
     setEnhancedImage(null);
@@ -406,6 +409,7 @@ export default function PicShineAiPage() {
     try {
       const inputData = { photoDataUri: originalImage, ...additionalParams };
       const result = await enhancementFn(inputData);
+      checkAndIncrementUsage();
       setEnhancedImage(result.enhancedPhotoDataUri);
       addHistoryItem(result.enhancedPhotoDataUri, operationName, fileName);
       toast({
@@ -548,7 +552,7 @@ export default function PicShineAiPage() {
       const blob = await response.blob();
       const file = new File([blob], fileName || 'picshine-enhanced.png', { type: blob.type });
       
-      if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && navigator.share) { 
+      if (typeof window !== 'undefined' && typeof navigator !== 'undefined' && typeof navigator.share === 'function') { 
         await navigator.share({
           title: 'Enhanced by PicShine AI',
           text: `Check out this image I enhanced with PicShine AI! Original: ${fileName || 'image'}`,
@@ -568,8 +572,8 @@ export default function PicShineAiPage() {
     }
   };
 
-  const handleUpgradePro = () => {
-    setShowLimitPopup(true);
+  const openStudio = () => {
+    window.location.assign('/studio/index.html');
   };
 
   const loadFromHistory = (item: HistoryItem) => {
@@ -668,11 +672,11 @@ export default function PicShineAiPage() {
                         <p className="mb-2 text-sm text-[rgb(var(--muted-foreground))]">
                           <span className="font-semibold text-[rgb(var(--foreground))] gradient-text">Click to upload</span> or drag
                         </p>
-                        <p className="text-xs text-[rgb(var(--muted-foreground))] px-1 gradient-text">PNG, JPG, GIF, WEBP (Max 5MB)</p>
+                        <p className="text-xs text-[rgb(var(--muted-foreground))] px-1 gradient-text">PNG, JPG, WEBP (Max 5MB)</p>
                          {fileName && !isLoading && !originalImage && <p className="text-xs text-[rgb(var(--primary-start-rgb))] mt-2 bg-[rgba(var(--primary-start-rgb),0.1)] px-2 py-1 rounded-md">{fileName}</p>}
                         {isLoading && <p className="text-xs text-[rgb(var(--primary-start-rgb))] mt-2">Processing: {fileName}</p>}
                       </div>
-                      <Input id="imageUpload" type="file" className="hidden" accept="image/*" onChange={handleFileInputChange} ref={fileInputRef} disabled={isLoading} />
+                      <Input id="imageUpload" type="file" className="hidden" accept="image/png,image/jpeg,image/webp" onChange={handleFileInputChange} ref={fileInputRef} disabled={isLoading} />
                     </label>
                   ) : (
                     <div className="space-y-4">
@@ -713,12 +717,12 @@ export default function PicShineAiPage() {
                 <div className="flex items-center gap-4">
                     <p className="text-xs text-center text-[rgb(var(--muted-foreground))] gradient-text">Daily enhancements: {Math.max(0, DAILY_LIMIT - usageCount)}/{DAILY_LIMIT}.</p>
                     <Button
-                        onClick={handleUpgradePro}
+                        onClick={openStudio}
                         className="text-xs py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 transform hover:scale-105"
                         style={{background: 'linear-gradient(45deg, #FDB813, #F5821F, #E1306C)', color: 'white'}}
-                        aria-label="Upgrade to Pro"
+                        aria-label="Use local editor"
                     >
-                        <Crown className="mr-2 h-4 w-4" /> Go Pro
+                        <Crown className="mr-2 h-4 w-4" /> Local editor
                     </Button>
                 </div>
             </CardFooter>
@@ -779,7 +783,7 @@ export default function PicShineAiPage() {
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                   {[
-                      { icon: <Sparkles size={32} className="text-[rgb(var(--primary-start-rgb))]"/>, title: "Super Resolution", description: "Upscale images up to 4x while preserving quality and adding fine details." },
+                      { icon: <Sparkles size={32} className="text-[rgb(var(--primary-start-rgb))]"/>, title: "Smart enhancement", description: "Improve contrast and recover fine details." },
                       { icon: <User size={32} className="text-[rgb(var(--primary-mid-rgb))]"/>, title: "Face Enhancement", description: "Intelligently enhance facial features and skin texture with AI precision." },
                       { icon: <Palette size={32} className="text-[rgb(var(--primary-end-rgb))]"/>, title: "Auto Colorization", description: "Bring black and white photos to life with realistic color restoration." },
                       { icon: <Brush size={32} className="text-green-400"/>, title: "Scratch Removal", description: "Meticulously remove scratches, dust, and damages from old photos." },
@@ -804,10 +808,10 @@ export default function PicShineAiPage() {
           <AlertDialogHeader>
             <AlertDialogTitle className="flex items-center text-[rgb(var(--foreground))]">
               <AlertTriangle className="mr-2 h-6 w-6 text-yellow-400" />
-              Daily Limit Reached / Pro Feature
+              Daily Limit Reached
             </AlertDialogTitle>
             <AlertDialogDescription className="text-[rgb(var(--muted-foreground))]">
-              You have reached your daily limit of {DAILY_LIMIT} free photo enhancements, or this is a Pro feature. Please come back tomorrow or consider upgrading to Pro for unlimited access and all features.
+              Your daily cloud allowance is used. Continue editing locally or come back tomorrow.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-4">
@@ -818,10 +822,10 @@ export default function PicShineAiPage() {
               Got it
             </AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleUpgradePro}
+              onClick={openStudio}
               className="gradient-button"
             >
-                <Crown className="mr-2 h-4 w-4" /> Upgrade to Pro
+                <Crown className="mr-2 h-4 w-4" /> Use local editor
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
